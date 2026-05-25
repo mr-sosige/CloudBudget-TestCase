@@ -1,0 +1,29 @@
+/* opportunityReport.css */
+
+.actions-wrapper {
+    display: flex;
+    align-items: flex-start; 
+    justify-content: flex-end; 
+    gap: 0.75rem;
+    flex-wrap: nowrap;
+    height: 85px;
+    overflow: visible;
+    box-sizing: border-box;
+    margin-bottom: 1rem;
+}
+
+.action-item {
+    flex: 0 0 auto;
+}
+
+.style-spacer {
+    display: block;
+    height: 18px;
+    margin-bottom: 11px;
+    user-select: none;
+    pointer-events: none;
+}
+
+.filter-dropdown {
+    width: 180px;
+}

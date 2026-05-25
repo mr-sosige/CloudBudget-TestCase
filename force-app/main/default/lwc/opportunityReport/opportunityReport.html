@@ -1,0 +1,135 @@
+<template>
+    <lightning-card title="Enterprise Opportunity Portfolio" icon-name="standard:opportunity">
+        
+        <div class="slds-p-around_medium">
+            
+            <div class="actions-wrapper">
+                <div class="action-item">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label style-spacer">&nbsp;</label>
+                        <div class="slds-form-element__control">
+                            <lightning-button 
+                                label="Refresh" 
+                                icon-name="utility:refresh" 
+                                variant="neutral" 
+                                onclick={handleRefresh}>
+                            </lightning-button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-item">
+                    <div class="slds-form-element">
+                        <label class="slds-form-element__label style-spacer">&nbsp;</label>
+                        <div class="slds-form-element__control">
+                            <lightning-button 
+                                label="Export to Excel" 
+                                icon-name="utility:table" 
+                                variant="brand" 
+                                onclick={exportToExcel}>
+                            </lightning-button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-item filter-dropdown">
+                    <lightning-combobox
+                        label="Stage"
+                        name="stage"
+                        value={selectedStage}
+                        options={stageOptions}
+                        onchange={handleFilterChange}>
+                    </lightning-combobox>
+                </div>
+
+                <div class="action-item filter-dropdown">
+                    <lightning-input
+                        type="date"
+                        label="Close Date"
+                        name="date"
+                        value={selectedDate}
+                        onchange={handleFilterChange}>
+                    </lightning-input>
+                </div>
+            </div>
+
+            <template if:true={showSpinner}>
+                <lightning-spinner alternative-text="Loading" variant="brand"></lightning-spinner>
+            </template>
+
+            <lightning-datatable
+                key-field="Id"
+                data={filteredOpportunities}
+                columns={columns}
+                hide-checkbox-column
+                onsort={onHandleSort}
+                sorted-by={sortedBy}
+                sorted-direction={sortDirection}
+                onrowaction={handleRowAction}>
+            </lightning-datatable>
+
+            <div class="slds-p-top_medium slds-border_top" style="display: flex; flex-direction: row; align-items: flex-start; width: 100%;">
+                
+                <div style="width: 372px; flex: 0 0 auto;"></div>
+                
+                <div style="width: 140px; flex: 0 0 auto; text-align: left; padding-left: 12px; box-sizing: border-box;">
+                    <span style="font-weight: bold; font-size: 0.75rem; color: #514f4d; text-transform: uppercase; display: block; margin-bottom: 2px;">Total Amount</span>
+                    <div style="font-size: 1rem; font-weight: bold; color: #080707;">
+                        <lightning-formatted-number 
+                            value={totalAmount} 
+                            format-style="currency" 
+                            currency-code="USD">
+                        </lightning-formatted-number>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </lightning-card>
+
+    <template if:true={isEditModalOpen}>
+        <section role="dialog" tabindex="-1" aria-modal="true" class="slds-modal slds-fade-in-open">
+            <div class="slds-modal__container">
+                <header class="slds-modal__header">
+                    <button class="slds-button slds-button_icon slds-modal__close slds-button_icon-inverse" title="Close" onclick={closeEditModal}>
+                        <lightning-icon icon-name="utility:close" alternative-text="close" variant="inverse" size="small"></lightning-icon>
+                    </button>
+                    <h2 class="slds-text-heading_medium">Edit Opportunity Portfolio Item</h2>
+                </header>
+                <div class="slds-modal__content slds-p-around_medium">
+                    <lightning-record-edit-form 
+                        record-id={currentRecordId} 
+                        object-api-name="Opportunity"
+                        onsuccess={handleEditSuccess}>
+                        <lightning-messages></lightning-messages>
+                        
+                        <div class="slds-grid slds-wrap">
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-input-field field-name="Name"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input-field field-name="Amount"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-2 slds-p-around_x-small">
+                                <lightning-input-field field-name="StageName"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-input-field field-name="CloseDate"></lightning-input-field>
+                            </div>
+                            <div class="slds-col slds-size_1-of-1 slds-p-around_x-small">
+                                <lightning-input-field field-name="Description"></lightning-input-field>
+                            </div>
+                        </div>
+
+                        <div class="slds-m-top_medium slds-text-align_right">
+                            <lightning-button class="slds-m-right_small" label="Cancel" onclick={closeEditModal}></lightning-button>
+                            <lightning-button type="submit" label="Save" variant="brand"></lightning-button>
+                        </div>
+                    </lightning-record-edit-form>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open"></div>
+    </template>
+
+    <a class="hidden-excel-download-link slds-hide"></a>
+</template>
